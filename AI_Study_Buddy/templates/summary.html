@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Summary - StudyBuddy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="sidebar">
+    <div class="sidebar-brand">&#128218; StudyBuddy</div>
+    <a href="{{ url_for('upload.dashboard') }}" class="sidebar-link">&#127968; Dashboard</a>
+    <a href="{{ url_for('upload.upload_notes') }}" class="sidebar-link">&#11014; Upload Notes</a>
+    <a href="{{ url_for('chatbot.chat_page') }}" class="sidebar-link">&#128172; AI Tutor</a>
+    <a href="{{ url_for('auth.profile') }}" class="sidebar-link">&#128100; Profile</a>
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link sidebar-logout">&#128682; Log out</a>
+  </nav>
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <a href="{{ url_for('upload.dashboard') }}" class="back-link">&#8592; Back</a>
+        <h1>&#128196; Summary</h1>
+        <p class="page-subtitle">{{ note.title }}</p>
+      </div>
+      <form method="POST" action="{{ url_for('summary.regenerate_summary', note_id=note.id) }}">
+        <button type="submit" class="btn btn-outline">&#8635; Regenerate</button>
+      </form>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <div class="content-card">
+      <div class="summary-content">{{ summary.content | safe }}</div>
+    </div>
+    <div class="action-row">
+      <a href="{{ url_for('quiz.start_quiz', note_id=note.id) }}" class="btn btn-primary">&#129504; Take a Quiz</a>
+      <a href="{{ url_for('flashcard.view_flashcards', note_id=note.id) }}" class="btn btn-outline">&#127183; Make Flashcards</a>
+      <a href="{{ url_for('chatbot.chat_page', note_id=note.id) }}" class="btn btn-outline">&#128172; Chat with AI</a>
+    </div>
+  </main>
+</body>
+</html>

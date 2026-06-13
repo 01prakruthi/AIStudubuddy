@@ -1,0 +1,1200 @@
+MODULE-3
+Spring Boot Hibernate/JPA: Understanding Object/Relational Persistence, what is persistence?
+Relational database, Using SQL in Java, persistence in object-oriented applications; Persistence
+layers and alternatives, layered architecture; object/relational mapping-what is ORM? Generic
+ORM problems, Why ORM? Introduction and integrating hibernate; mapping persistent classes
+the caveat emptor application, implementing the domain model; Working with persistence
+object.
+Persisting data with Spring Data JPA: Adding Spring Data JPA to the project, Annotating the
+domain as entities, Declaring JPA repositories, Customizing JPA repositories.
+JPA in Java is defined as the Java Persistence API and consists of Java specification for
+accessing, persisting, and maintaining data between Java objects and related databases One of
+the main features of JPA is Object Relational Mapping (ORM). This is the bridge between,
+or we can say the difference between an object-oriented domain model and a relational
+database model.
+JPA – Architecture
+JPA (Java Persistence API, sometimes also referred to as Jakarta Persistence API) is a tool
+to connect Java applications with databases for optimizing memory storage for data, thus
+providing a smoother User Experience (UX). In simple terms, JPA simplifies database access
+from within the Java application, by allowing to work with objects rather than SQL statements.
+JPA allows working with POJOs (Plain Old Java Objects) right from desktop apps, providing
+developers with an ORM (Object Relational Mapping) facility for managing relational data.
+Architecture of JPA
+JPA has 6 layers in its class-level architecture:
+1. Entity
+2. Persistence Unit
+3. EntityManager
+4. EntityManagerFactory
+5. Query Language
+6. Database Layer
+Diagrammatic Representation of the Layers in JPA Class-level Architecture:
+1
+
+1. Entity:
+Defining the Entity class (the Entity class maps to the required table schema present in the linked
+database):
+@Entity
+@Table(name = "employee")
+public class Employee {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+private String name;
+private String department;
+// getters and setters
+public Long getId()
+{
+return id;
+2
+
+}
+public void setId(Long id)
+{
+this.id = id;
+}
+public String getName()
+{
+return name;
+}
+public void setName(String name)
+{
+this.name = name;
+}
+public String getDepartment()
+{
+return department;
+}
+public void setDepartment(String department)
+{
+this.department = department;
+}
+}
+Explanation of the annotations:
+The keywords which starting with @ and containing useful inbuilt functionality are termed as
+annotations.
+Annotation Description
+Used to tell Java to treat this class as the Entity (or
+@Entity
+model) class
+Sets the following variable as the primary key of the
+@Id table in the database to which this Entity class is
+mapped
+@GeneratedValue(strategy = Generates unique, auto-incrementing values for the
+GenerationType.IDENTITY) variable mapped to the primary key of the table in the
+3
+
+Annotation Description
+database
+Specifies to the Java class that the following variable
+@Column is mapped to the corresponding position column in the
+table of the mapped database
+2. Persistence Unit
+The Persistence Unit manages entity classes, typically defined in a persistence.xml file:
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence" version="2.2">
+<persistence-unit name="myPersistenceUnit">
+<class>com.example.Employee</class>
+<properties>
+<property name="javax.persistence.jdbc.url"
+value="jdbc:mysql://localhost:3306/mydb"/>
+<property name="javax.persistence.jdbc.user" value="user"/>
+<property name="javax.persistence.jdbc.password" value="password"/>
+<property name="javax.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+<property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+</properties>
+</persistence-unit>
+</persistence>
+3. EntityManager
+The EntityManager serves as the primary interface for interactions with the Persistence Context,
+allowing CRUD (Create-Read-Update-Delete) operations on entities:
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
+import javax.persistence.Persistence;
+public class Main {
+public static void main(String[] args) {
+// Create EntityManagerFactory
+EntityManagerFactory emf =
+Persistence.createEntityManagerFactory("myPersistenceUnit");
+// Create EntityManager
+EntityManager em = emf.createEntityManager();
+// Begin transaction
+em.getTransaction().begin();
+4
+
+// Create and persist a Department entity
+Department dept = new Department();
+dept.setName("HR");
+em.persist(dept);
+// Create and persist an Employee entity
+Employee emp = new Employee();
+emp.setName("John Doe");
+emp.setDepartment(dept);
+em.persist(emp);
+// Commit transaction
+em.getTransaction().commit();
+// Close EntityManager
+em.close();
+// Close EntityManagerFactory
+emf.close();
+}
+}
+4. EntityManagerFactory
+The EntityManagerFactory is a factory for EntityManager instances.
+The createEntityManager() method creates a new EntityManager instance.
+5. Java Persistence Query Language (JPQL)
+JPQL is used to execute queries for CRUD operations on the database:
+List<Employee> employees = em.createQuery("SELECT e FROM Employee e",
+Employee.class).getResultList();
+6. Database Layer
+The Database Layer contains the relational database that stores all the data of the application.
+The tables in the database are mapped to entity classes in the Java application.
+SQL Code Example for creating a database and a table in it:
+CREATE DATABASE mydb;
+USE mydb;
+CREATE TABLE users (
+id BIGINT AUTO_INCREMENT PRIMARY KEY,
+name VARCHAR(255) NOT NULL,
+email VARCHAR(255) NOT NULL UNIQUE
+);
+5
+
+Understanding of the Object Relational Mapping in JPA
+JPA ORM allows developers to work with Java objects to represent entities in the application
+and map them to the corresponding tables in a relational database.
+Below are the processes to Implement.
+1. Define the Entity Classes
+An Entity class represents the table in the database. These classes are annotated with
+the @Entity to mark them as JPA entities of the JPA application.
+@Entity
+public class Product {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+private String name;
+private double price;
+// Constructors, getters, setters
+}
+2. Define the Relationships
+We can use the annotation such as
+the @OneToOne, @OneToMany, @ManyToOne and @ManyToMany to define the
+relationships between the entities of the application.
+3. Configure the Persistence Unit
+Define the persistece.xml file to the configure the persistence unit and it can specify the
+database connection details and the entity classes of the JPA application.
+// Configuration in persistence.xml
+<persistence-unit name="myPU" transaction-type="RESOURCE_LOCAL">
+<class>com.example.Product</class>
+<properties>
+<property name="javax.persistence.jdbc.url"
+value="jdbc:mysql://localhost:3306/mydb"/>
+<property name="javax.persistence.jdbc.user" value="username"/>
+<property name="javax.persistence.jdbc.password" value="password"/>
+<property name="javax.persistence.jdbc.driver" value="com.mysql.jdbc.Driver"/>
+6
+
+</properties>
+</persistence-unit>
+4. Perform the CRUD operations
+We can use the EntityManager interface provided by the JPA to perform the CRUD (Create,
+Read, Update, Delete) operations on the entities.
+// CRUD Operations
+EntityManagerFactory emf = Persistence.createEntityManagerFactory("myPU");
+EntityManager em = emf.createEntityManager();
+// Create
+em.getTransaction().begin();
+Product product = new Product();
+product.setName("Laptop");
+product.setPrice(1000.0);
+em.persist(product);
+em.getTransaction().commit();
+// Read
+Product retrievedProduct = em.find(Product.class, 1L);
+System.out.println(retrievedProduct.getName()); // Output: Laptop
+// Update
+em.getTransaction().begin();
+retrievedProduct.setPrice(1200.0);
+em.getTransaction().commit();
+// Delete
+em.getTransaction().begin();
+em.remove(retrievedProduct);
+em.getTransaction().commit();
+5. Transaction Management
+We can use the transactions to the ensure the data consistency and integrity and it can
+annotations such as the @Transcational can be used for the declarative transactions
+management of the JPA application.
+Implementing JPA ORM in a Java application
+We will develop a simple JPA application that can demonstrate the Object relational Mapping
+of the application.
+Step 1: Create the new JPA project using the Intellj Idea named jpa-object-relation-
+mapping-demo. After creating the project, the file structure looks like the below image.
+7
+
+Step 2: Open the pom.xml and add the below dependencies into the project.
+<dependency>
+<groupId>org.hibernate.orm</groupId>
+<artifactId>hibernate-core</artifactId>
+<version>6.0.2.Final</version>
+</dependency>
+<dependency>
+<groupId>org.glassfish.jaxb</groupId>
+<artifactId>jaxb-runtime</artifactId>
+<version>3.0.2</version>
+</dependency>
+<dependency>
+<groupId>org.junit.jupiter</groupId>
+<artifactId>junit-jupiter-api</artifactId>
+<version>${junit.version}</version>
+<scope>test</scope>
+</dependency>
+<dependency>
+<groupId>org.junit.jupiter</groupId>
+<artifactId>junit-jupiter-engine</artifactId>
+<version>${junit.version}</version>
+<scope>test</scope>
+</dependency>
+8
+
+<dependency>
+<groupId>mysql</groupId>
+<artifactId>mysql-connector-java</artifactId>
+<version>8.0.28</version>
+</dependency>
+Step 3: Open the persistence.xml and put the below code into the project and it can configure
+the database of the project.
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+version="3.0">
+<persistence-unit name="jpa-example">
+<properties>
+<property name="javax.persistence.jdbc.url"
+value="jdbc:mysql://localhost:3306/example"/>
+<property name="javax.persistence.jdbc.user" value="root"/>
+<property name="javax.persistence.jdbc.password" value=""/>
+<property name="javax.persistence.jdbc.driver" value="com.mysql.jdbc.Driver"/>
+<property name="hibernate.dialect" value="org.hibernate.dialect.MySQL5Dialect"/>
+<property name="hibernate.hbm2ddl.auto" value="update"/>
+</properties>
+</persistence-unit>
+</persistence>
+Step 4: Create the new Java package named as model. In that package, create the new Entity
+Java class named as Product.
+Go to src > main > java > model > Product and put the below code.
+package model;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+@Entity
+public class Product {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+private String name;
+private double price;
+// Getters and Setters
+9
+
+public Long getId() {
+return id;
+}
+public void setId(Long id) {
+this.id = id;
+}
+public String getName() {
+return name;
+}
+public void setName(String name) {
+this.name = name;
+}
+public double getPrice() {
+return price;
+}
+public void setPrice(double price) {
+this.price = price;
+}
+}
+Step 5: Create the new Java main class named as the MainApplication.
+Go to src > main > java > MainApplication and put the below code.
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import model.Product;
+public class MainApplication {
+public static void main(String[] args) {
+EntityManagerFactory emf = Persistence.createEntityManagerFactory("jpa-example");
+EntityManager em = emf.createEntityManager();
+// Create
+em.getTransaction().begin();
+Product product = new Product();
+product.setName("Laptop");
+product.setPrice(1000.0);
+em.persist(product);
+em.getTransaction().commit();
+10
+
+// Read
+Product retrievedProduct = em.find(Product.class, 1L);
+System.out.println(retrievedProduct.getName()); // Output: Laptop
+// Update
+em.getTransaction().begin();
+retrievedProduct.setPrice(1200.0);
+em.getTransaction().commit();
+// Delete
+em.getTransaction().begin();
+em.remove(retrievedProduct);
+em.getTransaction().commit();
+em.close();
+emf.close();
+}
+}
+pom.xml:
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<modelVersion>4.0.0</modelVersion>
+<groupId>org.example</groupId>
+<artifactId>jpa-object-relation-mapping-demo</artifactId>
+<version>1.0-SNAPSHOT</version>
+<name>jpa-object-relation-mapping-demo</name>
+<properties>
+<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+<maven.compiler.target>11</maven.compiler.target>
+<maven.compiler.source>11</maven.compiler.source>
+<junit.version>5.9.2</junit.version>
+</properties>
+<dependencies>
+<dependency>
+<groupId>org.hibernate.orm</groupId>
+<artifactId>hibernate-core</artifactId>
+<version>6.0.2.Final</version>
+</dependency>
+<dependency>
+11
+
+<groupId>org.glassfish.jaxb</groupId>
+<artifactId>jaxb-runtime</artifactId>
+<version>3.0.2</version>
+</dependency>
+<dependency>
+<groupId>org.junit.jupiter</groupId>
+<artifactId>junit-jupiter-api</artifactId>
+<version>${junit.version}</version>
+<scope>test</scope>
+</dependency>
+<dependency>
+<groupId>org.junit.jupiter</groupId>
+<artifactId>junit-jupiter-engine</artifactId>
+<version>${junit.version}</version>
+<scope>test</scope>
+</dependency>
+<dependency>
+<groupId>mysql</groupId>
+<artifactId>mysql-connector-java</artifactId>
+<version>8.0.28</version>
+</dependency>
+</dependencies>
+<build>
+<plugins>
+</plugins>
+</build>
+</project>
+Step 6: Once the project is completed, run the application. It will then show the Product
+name as output. Refer the below output image for the better understanding of the concept.
+In the above example, we can demonstrate the object relational mapping of the JPA
+application.
+12
+
+Object/relational mapping
+Now that we’ve looked at the alternative techniques for object persistence, it’s time to introduce
+the solution we feel is the best, and the one we use with Hibernate: ORM
+What is ORM?
+⚫ Object/relational mapping is the automated (and transparent) persistence of objects in a Java
+⚫ pplication to the tables in a relational database, using metadata that describes the mapping
+0between the objects and the database.
+⚫ ORM, in essence, works by (reversibly) transforming data from one representation to
+another. This implies certain performance penalties.
+⚫ However, if ORM is implemented as middleware, there are many opportunities for
+optimization thatwouldn’t exist for a hand-coded persistence layer.
+⚫ The provision and management of metadata that governs the transformation adds to the
+overhead at development time, but the cost is less than equivalent costs involved in
+maintaining a hand-coded solution. (And even object databases require significant amounts
+of metadata.).
+An ORM solution consists of the following four pieces:
+■ An API for performing basic CRUD operations on objects of persistent
+classes
+■ A language or API for specifying queries that refer to classes and properties
+of classes
+■ A facility for specifying mapping metadata
+■ A technique for the ORM implementation to interact with transactional
+13
+
+objects to perform dirty checking, lazy association fetching, and other optimization functions.
+⚫ We’re using the term full ORM to include any persistence layer where SQL is automatically
+generated from a metadata-based description.
+⚫ We aren’t including persistence layers where the object/relational mapping problem is
+solved manually by developers hand-coding SQL with JDBC. With ORM, the application
+interacts with the ORM APIs and the domain model classes and is abstracted from the
+underlying SQL/JDBC.
+⚫ Depending on the features or the particular implementation, the ORM engine may also take
+on responsibility for issues such as optimistic locking and caching, relieving the application
+of these concerns entirely.
+The various ways ORM can be implemented:
+Mark Fussel (Fussel,1997), a developer in the field of ORM, defined the following four levels of
+ORM quality.
+1.Pure relational
+⚫ The whole application, including the user interface, is designed around the relational model
+and SQL-based relational operations.
+⚫ This approach, despite its deficiencies for large systems, can be an excellent solution for
+simple applications where a low level of code reuse is tolerable.
+⚫ Direct SQL can be fine-tuned in every aspect, but the drawbacks, such as lack of portability
+and maintainability, are significant, especially in the long run.
+⚫ Applications in this category often make heavyuse of stored procedures, shifting some of the
+work out of the business layer and into the database.
+14
+
+2. Light object mapping
+⚫ Entities are represented as classes that are mapped manually to the relational
+tables.
+⚫ Hand-coded SQL/JDBC is hidden from the business logic using wellknown design patterns.
+⚫ This approach is extremely widespread and is successful for applications with a small
+number of entities, or applications with generic,metadata-driven data models.
+⚫ Stored procedures may have a place in this kind ofapplication.
+3.Medium object mapping
+⚫ The application is designed around an object model. SQL is generated at build
+time using a code-generation tool, or at runtime by framework code.
+⚫ Associations between objects are supported by the persistence mechanism, and queries may
+be specified using an object-oriented expression language. Objects are cached by the
+persistence layer.
+⚫ A great many ORM products and homegrown persistence layers support at least this level of
+functionality. It’s well suited to medium-sized applications with some complex transactions,
+particularly when portability between different database products is important.
+⚫ These applications usually don’t use stored procedures.
+4.Full object mapping
+⚫ Full object mapping supports sophisticated object modeling: composition, inheritance,
+polymorphism, and persistence by reachability.
+⚫ The persistence layer implements transparent persistence; persistent classes do not inherit
+from any special base class or have to implement a special interface.
+15
+
+⚫ Efficient fetching strategies (lazy, eager, and prefetching) and caching strategies are
+implemented transparently to the application. This level of functionality can hardly be
+achieved by a homegrown persistence layer—it’s equivalent to years of development time.
+⚫ A number of commercial and open source Java ORM tools have achieved this level of
+quality.
+⚫ This level meets the definition of ORM we’re using in this book. Let’s look at
+the problems we expect to be solved by a tool that achieves full object mapping.
+Generic ORM problems
+The following list of issues, which we’ll call the ORM problems, identifies the fundamental
+questions resolved by a full object/relational mapping tool in a Java
+environment. Particular ORM tools may provide extra functionality (for example,
+aggressive caching), but this is a reasonably exhaustive list of the conceptual issues
+and questions that are specific to object/relational mapping.
+⚫ 1. What do persistent classes look like? How transparent is the persistence tool?Do we
+have to adopt a programming model and conventions for classes of business domain?
+⚫ 2.How is mapping metadata defined? Because the object/relational transformation is
+governed entirely by metadata, the format and definition of this metadata is important.
+Should an ORM tool provide a GUI interface to manipulate the metadata graphically? Or are
+there better approaches to metadata definition?
+⚫ 3. How do object identity and equality relate to database (primary key) identity? How
+do we map instances of particular classes to particular table rows?
+⚫ 4.How should we map class inheritance hierarchies? There are several standard
+strategies. What about polymorphic associations, abstract classes, and interfaces?
+⚫ 5 How does the persistence logic interact at runtime with the objects of the business
+domain? This is a problem of generic programming, and there are a number of solutions
+16
+
+including source generation, runtime reflection, runtime bytecode generation, and build-time
+bytecode enhancement.
+⚫ The solution to this problem may affect your build process (but, preferably, shouldn’t
+otherwise affect you as a user).
+⚫ 6.What is the lifecycle of a persistent object? Does the lifecycle of some objects depend
+upon the lifecycle of other associated objects? How do we translate the lifecycle of an
+object to the lifecycle of a database row?
+⚫ 7 What facilities are provided for sorting, searching, and aggregating? The application
+could do some of these things in memory, but efficient use of relational technology requires
+that this work often be performed by the database.
+⚫ 8 How do we efficiently retrieve data with associations? Efficient access to relational data
+is usually accomplished via table joins. Object-oriented applications usually access data by
+navigating an object network. Two data access patterns should be avoided when possible:
+the n+1 selects problem, and its complement, the Cartesian product problem (fetching too
+much data in a single select).
+Two additional issues that impose fundamental constraints on the design and
+architecture of an ORM tool are common to any data access technology:
+■ Transactions and concurrency
+■ Cache management (and concurrency)
+As you can see, a full object/relational mapping tool needs to address quite a
+long list of issues. By now, you should be starting to see the value of ORM.
+Why ORM?
+17
+
+⚫ An ORM implementation is a complex beast—less complex than an application
+server, but more complex than a web application framework like Struts orTapes
+try.
+⚫ Why should we introduce another complex infrastructural element into our
+system? Will it be worth it?
+⚫ It will take us most of this book to provide complete answer to those questions, but this
+section provides a quick summary of the most compelling benefits.
+⚫ A supposed advantage of ORM is that it shields developers from messy SQL.
+⚫ This view holds that object-oriented developers can’t be expected to understand
+SQL or relational databases well, and that they find SQL somehow offensive.
+⚫ On the contrary, we believe that Java developers must have a sufficient level of familarity
+with—and appreciation of—relational modeling and SQL in order to work with ORM.
+⚫ ORM is an advanced technique to be used by developers who have
+already done it the hard way.
+⚫ To use Hibernate effectively, you must be able to view and interpret the SQL statements it
+issues and understand the implications for performance.
+18
+
+Now, let’s look at some of the benefits of ORM and Hibernate
+Productivity
+⚫ Persistence-related code can be perhaps the most tedious code in a Java application.
+⚫ Hibernate eliminates much of the grunt work (more than you’d expect) and
+lets you concentrate on the business problem.
+⚫ No matter which application-development strategy you prefer—top-down,
+starting with a domain model, or bottom-up, starting with an existing database
+schema—Hibernate, used together with the appropriate tools, will significantly reduce
+development time.
+Maintainability
+⚫ Fewer lines of code (LOC) make the system more understandable, because it emphasizes
+business logic rather than plumbing.
+⚫ Most important, a system with less code is easier to refactor.
+⚫ Automated object/relational persistence substantially reduces LOC.
+⚫ Of course, counting lines of code is a debatable way of measuring application complexity.
+However, there are other reasons that a Hibernate application is more maintainable.
+⚫ In systems with hand-coded persistence, an inevitable tension exists
+between the relational representation and the object model implementing the
+domain.
+⚫ Changes to one almost always involve changes to the other, and often the
+design of one representation is compromised to accommodate the existence of
+the other. (What almost always happens in practice is that the object model of the
+19
+
+domain is compromised.)
+⚫ ORM provides a buffer between the two models, allowing more elegant use of object
+orientation on the Java side, and insulating each model from minor changes to the other.
+Performance
+⚫ A common claim is that hand-coded persistence can always be at least as fast,and
+can often be faster, than automated persistence.
+⚫ This is true in the same sense that it’s true that assembly code can always be at least as fast
+as Java code, or a handwritten parser can always be at least as fast as a parser generated by
+YACC or ANTLR—in other words, it’s beside the point.
+⚫ The unspoken implication of the claim is that hand-coded persistence will perform at least as
+well in an actual application.
+⚫ But this implication will be true only if the effort required to implement at-least as-fast hand-
+coded persistence is similar to the amount of effort involved in utilizing an automated
+solution.
+⚫ The really interesting question is what happens when we consider time and budget
+constraints? Given a persistence task, many optimizations are possible. Some (such as query
+hints) are much easier to achieve with hand-coded SQL/JDBC. Most optimizations,
+however, are much easier to achieve with automated ORM.
+⚫ In a project with time constraints, hand-coded persistence usually allows you to make some
+optimizations. Hibernate allows many more optimizations to be used all the time.
+⚫ Furthermore, automated persistence improves developer productivity so much that you can
+spend more time hand-optimizing the few remaining bottlenecks.
+⚫ Finally, the people who implemented your ORM software probably had much
+more time to investigate performance optimizations than you have
+20
+
+⚫ .Did you know, for instance, that pooling PreparedStatement instances results in a significant
+performance increase for the DB2 JDBC driver but breaks the InterBase JDBC driver? Did
+you realize that updating only the changed columns of a table can be significantly faster for
+some databases but potentially slower for others?
+⚫ In your handcrafted solution, how easy is it to experiment with the impact of these various
+strategies?
+Vendor independence
+⚫ An ORM abstracts your application away from the underlying SQL database and
+SQL dialect.
+⚫ If the tool supports a number of different databases (and most do), this confers a certain level
+of portability on your application. You shouldn’t necessarily expect write-once/run-
+anywhere, because the capabilities of databases differ, and achieving full portability would
+require sacrificing some of the strength of the more powerful platforms.
+⚫ Nevertheless, it’s usually much easier to develop a cross-platform application using ORM.
+Even if you don’t require cross-platform operation, an ORM can still help mitigate some of
+the risks associated with vendor lock-in.
+⚫ In addition, database independence helps in development scenarios where developers use a
+lightweight local database but deploy for production on a different database.
+⚫ Object/relational mapping You need to select an ORM product at some point. To make an
+educated decision, you need a list of the software modules and standards that are available.
+21
+
+Hibernate Introduction
+• Object-Relational Mapping or ORM is the programming technique to map application domain
+model objects to the relational database tables
+• Hibernate is a Java-based ORM tool that provides a framework for mapping application
+domain objects to the relational database tables and vice versa. It provides a reference
+implementation of the Java Persistence API that makes it a great choice as an ORM tool with
+benefits of loose coupling
+• A framework that provides the option to map plain old Java objects to traditional database
+tables with the use of JPA annotations as well as XML based configuration
+• A framework that provides the data query and retrieval facilities and is purely used for the data
+persistence (i.e. to store/retrieve data from the database)
+• A framework that internally uses the JDBC API to interact with the database. It hides the
+internal JDBC implementations from the end users
+22
+
+Fig. 1: Hibernate Overview
+Hibernate Architecture
+There are 4 layers in the Hibernate architecture i.e. Java Application Layer, Hibernate
+Framework Layer, Backend API Layer, and the Database Layer. Let’s understand the diagram of
+Hibernate architecture.
+23
+
+Fig. 2: Hibernate Architectural Diagram
+24
+
+For creating the first Hibernate application, we must know the elements of the Hibernate
+architecture. They are as follows:
+Element Description
+The SessionFactory is a factory of session and client
+SessionFactory of Connection Provider. It holds second level cache (optional)
+of data.
+The session object provides an interface between the application
+and data stored in the database. It is a short-lived object and
+wraps the JDBC connection. It is a factory
+Session
+of Transaction, Query and Criteria and holds the first-level
+cache of data. The Session interface provides methods
+to INSERT, UPDATE, and DELETE the objects.
+The transaction object specifies the atomic unit of work and is
+Transaction
+an optional parameter in the Hibernate framework.
+25
+
+Element Description
+It is a factory of JDBC connections and abstracts the application
+ConnectionProvider from DriverManager or DataSource. It is an optional parameter
+in the Hibernate framework.
+It is a factory of Transaction and is again an optional parameter
+TransactionFactory
+in the Hibernate framework.
+Hibernate Benefits
+There are many advantages of using the Hibernate framework, e.g.
+• Hibernate framework is open source and lightweight
+• The performance of the Hibernate framework is fast and supports smart fetching techniques
+because of the internal caching mechanism
+• Hibernate framework provides the facility to create the database tables automatically
+• With the help of HQL (Hibernate Query Language), the generated SQL queries are
+independent of databases
+• Provides query facilities to fetch the data from multiple databases, and supports transaction
+management and automatic key generations
+• Provides APIs for storing and retrieving the Java objects directly to and from the database
+• The framework takes care of the mapping Java classes to database tables using XML files or
+annotations
+How to integrate with hibernate: eg program write lab program 6
+Step-by-Step Guide
+Step 1: Create a New Spring Boot Project in Spring Initializr
+26
+
+To create a new Spring Boot project, please refer to How to Create a Spring Boot Project in
+Spring Initializr and Run it in IntelliJ IDEA . For this project choose the following things
+• Project: Maven
+• Language: Java
+• Packaging: Jar
+• Java: 17
+Please choose the following dependencies while creating the project.
+• Spring Boot DevTools
+• Spring Data JPA
+• MySQL Driver
+• Spring Web
+Generate the project and run it in IntelliJ IDEA by referring to the above article.
+Note : We have used the MySQL database in this project.
+Step 2: Create Schema in MySQL Workbench and Put Some Sample Data
+Go to your MySQL Workbench and create a schema named gfgmicroservicesdemo and
+inside that create a table called employee and put some sample data as shown in the below
+image. Here we have created 4 columns and put some sample data.
+1. id
+2. name
+3. email
+4. age
+27
+
+Now we are going to fetch Employee Data from Employee Table in our Spring Boot project.
+To do it refer to the following steps. Before moving to IntelliJ IDEA let’s have a look at the
+complete project structure for our Microservices.
+Step 3: Make Changes in Your application.properties File
+Now make the following changes in your application.properties file.
+28
+
+spring.datasource.url=jdbc:mysql://localhost:3306/gfgmicroservicesdemo
+spring.datasource.username=put your username here
+spring.datasource.password=put your password here
+You may also refer to the below image:
+Step 4: Create Your Entity/Model Class
+Go to the src > main > java > entity and create a class Employee and put the below code.
+This is our model class.
+package com.gfg.employeaap.entity;
+import jakarta.persistence.*;
+@Entity@Table(name = "employee")public class Employee {
+@Id @GeneratedValue(strategy = GenerationType.IDENTITY) @Column(name = "id")
+private int id;
+@Column(name = "name") private String name;
+@Column(name = "email") private String email;
+@Column(name = "age") private String age;
+public int getId() { return id; }
+public void setId(int id) { this.id = id; }
+public String getName() { return name; }
+public void setName(String name) { this.name = name; }
+public String getEmail() { return email; }
+29
+
+public void setEmail(String email) { this.email = email; }
+public String getAge() { return age; }
+public void setAge(String age) { this.age = age; }}
+Step 5: Create Your Repository Interface
+Go to the src > main > java > repository and create an interface EmployeeRepo and put the
+below code. This is our repository where we write code for all the database-related stuff.
+package com.gfg.employeaap.repository;
+import com.gfg.employeaap.entity.Employee;import
+org.springframework.data.jpa.repository.JpaRepository;
+public interface EmployeeRepo extends JpaRepository<Employee, Integer> {
+}
+.
+Step 6: Create an EmployeeResponse Class
+Go to the src > main > java > response and create a class EmployeeResponse and put the
+below code.
+package com.gfg.employeaap.response;
+public class EmployeeResponse {
+private int id; private String name; private String email; private String age;
+public int getId() { return id; }
+public void setId(int id) { this.id = id; }
+public String getName() { return name; }
+public void setName(String name) { this.name = name; }
+public String getEmail() { return email; }
+public void setEmail(String email) { this.email = email; }
+public String getAge() { return age; }
+public void setAge(String age) { this.age = age; }}
+Step 7: Create Your Service Class
+Go to the src > main > java > service and create a class EmployeeService and put the below
+code. This is our service class where we write our business logic.
+30
+
+package com.gfg.employeaap.service;
+import com.gfg.employeaap.entity.Employee;import
+com.gfg.employeaap.repository.EmployeeRepo;import
+com.gfg.employeaap.response.EmployeeResponse;import
+org.modelmapper.ModelMapper;import
+org.springframework.beans.factory.annotation.Autowired;
+import java.util.Optional;
+public class EmployeeService {
+@Autowired private EmployeeRepo employeeRepo;
+@Autowired private ModelMapper mapper;
+public EmployeeResponse getEmployeeById(int id) { Optional<Employee> employee =
+employeeRepo.findById(id); EmployeeResponse employeeResponse =
+mapper.map(employee, EmployeeResponse.class); return employeeResponse; }
+}
+Step 8: Create an Employee Controller
+Go to the src > main > java > controller and create a class EmployeeController and put the
+below code. Here we are going to create an endpoint ” /employees/{id} ” to find an employee
+using id.
+package com.gfg.employeaap.controller;
+import com.gfg.employeaap.response.EmployeeResponse;import
+com.gfg.employeaap.service.EmployeeService;import
+org.springframework.beans.factory.annotation.Autowired;import
+org.springframework.http.HttpStatus;import
+org.springframework.http.ResponseEntity;import
+org.springframework.web.bind.annotation.GetMapping;import
+org.springframework.web.bind.annotation.PathVariable;import
+org.springframework.web.bind.annotation.RestController;
+@RestControllerpublic class EmployeeController {
+@Autowired private EmployeeService employeeService;
+@GetMapping("/employees/{id}") private ResponseEntity<EmployeeResponse>
+getEmployeeDetails(@PathVariable("id") int id) { EmployeeResponse employee =
+31
+
+employeeService.getEmployeeById(id); return
+ResponseEntity.status(HttpStatus.OK).body(employee); }
+}
+Step 9: Create a Configuration Class
+Go to the src > main > java > configuration and create a class EmployeeConfig and put the
+below code.
+package com.gfg.employeaap.configuration;
+import com.gfg.employeaap.service.EmployeeService;import
+org.modelmapper.ModelMapper;import
+org.springframework.context.annotation.Bean;import
+org.springframework.context.annotation.Configuration;
+@Configurationpublic class EmployeeConfig {
+@Bean public EmployeeService employeeBean() { return new EmployeeService();
+}
+@Bean public ModelMapper modelMapperBean() { return new ModelMapper(); }
+}
+Note : You may refer to these two articles
+• Spring @Configuration Annotation with Example
+• Spring @Bean Annotation with Example
+Before running the Microservice below is the complete pom.xml file. Please cross-verify if
+you have missed some dependencies
+<?xml version="1.0" encoding="UTF-8"?><project
+xmlns="http://maven.apache.org/POM/4.0.0"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+https://maven.apache.org/xsd/maven-4.0.0.xsd"> <modelVersion>4.0.0</modelVersion>
+<parent> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-
+starter-parent</artifactId> <version>3.0.2</version> <relativePath/> <!-- lookup
+parent from repository --> </parent> <groupId>com.gfg.employeaap</groupId>
+<artifactId>employee-service</artifactId> <version>0.0.1-SNAPSHOT</version>
+32
+
+<name>employee-service</name> <description>Employee Service</description>
+<properties> <java.version>17</java.version> </properties> <dependencies>
+<dependency> <groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-data-jpa</artifactId> </dependency> <dependency>
+<groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-
+web</artifactId> </dependency>
+<dependency> <groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-devtools</artifactId> <scope>runtime</scope>
+<optional>true</optional> </dependency> <dependency>
+<groupId>com.mysql</groupId> <artifactId>mysql-connector-j</artifactId>
+<scope>runtime</scope> </dependency> <dependency>
+<groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-
+test</artifactId> <scope>test</scope> </dependency> <dependency>
+<groupId>org.modelmapper</groupId> <artifactId>modelmapper</artifactId>
+<version>3.1.1</version> </dependency> </dependencies>
+<build> <plugins> <plugin>
+<groupId>org.springframework.boot</groupId> <artifactId>spring-boot-maven-
+plugin</artifactId> </plugin> </plugins> </build>
+</project>
+Step 10: Run Your Employee Microservice
+To run your Employee Microservice src > main > java > EmployeeServiceApplication and
+click on the Run button. If everything goes well then you may see the following screen in your
+console. Please refer to the below image.
+33
+
+Step 11: Test Your Endpoint in Postman
+Now open Postman and hit the following URL:
+GET: http://localhost:8080/employees/1
+And you can see the following response:
+{
+"id": 1,
+"name": "Amiya",
+"email": "ar@gmail",
+"age": "25"
+}
+Please refer to the below image:
+34
+
+This is how we have built our Employee Microservice with the help of Java and Spring Boot.
+And you can also design all your endpoints and write all the business logic, database logic, etc
+in the corresponding files.
+Here's how to develop a Spring Boot application to fetch products with a price above 5000
+and test it using Postman:
+* Set up the Spring Boot project:
+• Use Spring Initializr to create a new Spring Boot project.
+• Add dependencies: Spring Web, Spring Data JPA, and a database driver (e.g., H2,
+MySQL).
+* Create the Product entity:
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+35
+
+@Entity
+public class Product {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+private String name;
+private double price;
+// Constructors, getters, and setters
+public Product() {
+}
+public Product(String name, double price) {
+this.name = name;
+this.price = price;
+}
+public Long getId() {
+return id;
+}
+public String getName() {
+return name;
+}
+public double getPrice() {
+return price;
+}
+36
+
+public void setId(Long id) {
+this.id = id;
+}
+public void setName(String name) {
+this.name = name;
+}
+public void setPrice(double price) {
+this.price = price;
+}
+}
+Create the Product repository.
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+public interface ProductRepository extends JpaRepository<Product, Long> {
+List<Product> findByPriceGreaterThan(double price);
+}
+Create the Product controller.
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
+37
+
+@RestController
+public class ProductController {
+@Autowired
+private ProductRepository productRepository;
+@GetMapping("/products/above-5000")
+public List<Product> getProductsAbove5000() {
+return productRepository.findByPriceGreaterThan(5000);
+}
+}
+Populate the database (example using CommandLineRunner).
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+@Component
+public class DataInitializer implements CommandLineRunner {
+@Autowired
+private ProductRepository productRepository;
+@Override
+public void run(String... args) throws Exception {
+productRepository.save(new Product("Laptop", 12000));
+38
+
+productRepository.save(new Product("Phone", 8000));
+productRepository.save(new Product("Tablet", 3000));
+productRepository.save(new Product("Monitor", 6000));
+}
+}
+Run the application.
+Test the API using Postman:
+* Open Postman and create a new GET request.
+* Enter the URL: http://localhost:8080/products/above-5000.
+* Send the request.
+* The response should be a JSON array of products with a price greater than 5000.
+[
+{
+"id": 1,
+"name": "Laptop",
+"price": 12000.0
+},
+{
+"id": 4,
+"name": "Monitor",
+"price": 6000.0
+39
+
+},
+{
+"id": 2,
+"name": "Phone",
+"price": 8000.0
+}
+]
+In the context of a "CaveatEmptor" application, working with persistent objects and the "caveat
+emptor" principle (meaning "let the buyer beware") means the buyer (or user) is responsible for
+due diligence and understanding the implications of their choices, with the seller not liable for
+issues arising from the buyer's choices after the sale. [1, 2, 3, 4]
+Here's a breakdown of how this applies:
+1. Caveat Emptor Principle: [2, 3, 4]
+* Buyer Responsibility: The core of "caveat emptor" is that the buyer bears the responsibility for
+examining and understanding the product or service before making a purchase.
+* Due Diligence: Buyers are expected to perform their own research and investigation to ensure
+the product or service meets their needs and expectations.
+* Seller's Limited Liability: The seller is generally not liable for defects or issues that a buyer
+could have reasonably discovered through due diligence. [2, 3, 4]
+2. Persistent Objects and Caveat Emptor: [5, 6]
+* Persistent Objects: These are objects that can be stored and retrieved from a database or other
+persistent storage, allowing their state to be maintained across application sessions. [5, 6]
+* Domain Model: In a "CaveatEmptor" application (like an auction system), persistent objects
+might represent items for sale, bids, users, or other relevant entities. [5, 6, 7]
+40
+
+* Example: If a user places a bid on an item, the bid information (including the user, item, and
+bid amount) would be stored as a persistent object. [6, 7]
+* Implications: When working with persistent objects in a "caveat emptor" context, the
+application should: [1, 7]
+• Clearly communicate the terms and conditions of the sale or auction. [1, 7]
+• Provide users with access to relevant information about the items or services. [1, 7]
+• Allow users to fully examine the details of the persistent objects before making a
+purchase. [1, 7]
+• Ensure that users understand the implications of their actions and choices. [1, 7]
+• The application should not be responsible for defects or issues that a user could have
+reasonably discovered through due diligence. [2, 3, 4]
+3. Examples in a CaveatEmptor Application: [6, 7]
+* Auction System: In an auction system, the application might show the item's details, current
+bids, and the bidding rules. The user is responsible for understanding the item's condition and the
+auction rules before placing a bid. [6, 7]
+* E-commerce Platform: On an e-commerce platform, the application might display product
+descriptions, images, and customer reviews. The user is responsible for reading these details and
+making an informed purchase decision. [1, 7]
+* Real Estate Transaction: In a real estate transaction, the application might provide access to
+property records and disclosures. The user is responsible for reviewing these documents and
+understanding the property's condition before making an offer. [1]
+4. Exceptions to Caveat Emptor: [3, 4]
+* Fraud or Misrepresentation: If the seller intentionally hides defects or makes false statements,
+the buyer may have recourse, even under the "caveat emptor" principle.
+* Implied Warranties: In some jurisdictions, there may be implied warranties, such as the
+warranty of merchantability, that protect buyers from certain defects.
+41
+
+* Consumer Protection Laws: Many jurisdictions have consumer protection laws that provide
+additional protections for buyers. [3, 4]
+Adding Spring Data JPA to an existing project involves including the necessary
+dependencies, configuring the data source, creating entity classes, and defining repository
+interfaces.
+* Add Dependencies: Include the Spring Data JPA and a suitable database driver dependency in
+your project's build file (e.g., pom.xml for Maven or build.gradle for Gradle).
+<!-- Maven -->
+<dependency>
+<groupId>org.springframework.boot</groupId>
+<artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>
+<dependency>
+<groupId>com.h2database</groupId>
+<artifactId>h2</artifactId>
+<scope>runtime</scope>
+</dependency>
+// Gradle
+dependencies {
+implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+runtimeOnly 'com.h2database:h2'
+}
+42
+
+* Configure Data Source: Configure the database connection details in your
+application.properties or application.yml file.
+spring.datasource.url=jdbc:h2:mem:mydb
+spring.datasource.username=sa
+spring.datasource.password=
+spring.datasource.driver-class-name=org.h2.Driver
+spring.jpa.hibernate.ddl-auto=update
+* Create Entity Classes: Create classes representing your database tables, annotating them with
+@Entity and other JPA annotations.
+@Entity
+public class MyEntity {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+private String name;
+// getters and setters
+}
+* Define Repository Interfaces: Create interfaces extending JpaRepository to enable database
+access methods.
+public interface MyEntityRepository extends JpaRepository<MyEntity, Long> {
+}
+43
+
+* Use Repositories: Inject and use your repository in your services or components to interact
+with the database.
+@Service
+public class MyService {
+@Autowired
+private MyEntityRepository myEntityRepository;
+public List<MyEntity> getAllEntities() {
+return myEntityRepository.findAll();
+}
+}
+These steps integrate Spring Data JPA into your existing project, allowing you to easily
+manage data persistence.
+Annotating the domain as entities, often using annotations like @Entity in Java, involves
+marking classes as persistent entities, meaning they can be mapped to database tables,
+enabling object-relational mapping (ORM) and data persistence. [1, 2, 3, 4, 5]
+Here's a more detailed explanation: [6, 7]
+What are Domain Entities?
+In the context of software development, especially when using Domain-Driven Design (DDD), a
+domain entity represents a core concept or object within your application's domain. They are the
+fundamental building blocks of your application's logic and data model. [6, 7]
+Why Annotate?
+44
+
+Annotations, like @Entity, provide metadata to the ORM framework (e.g., Hibernate, JPA) to
+understand how to map these domain entities to database tables. [1, 2, 3, 4, 5]
+Example: [3]
+* You might have a domain entity called User. [3]
+* You would annotate it with @Entity to indicate that it's a persistent entity. [2, 3, 4]
+* You might also use other annotations like @Table to specify the table name and @Id to mark
+the primary key field. [1, 2, 3, 4, 5]
+Common Annotations: [2, 3, 4]
+* @Entity: Marks a class as a JPA entity. [2, 3, 4]
+* @Table: Specifies the database table name. [1, 3]
+* @Id: Marks the primary key field. [1, 3, 5]
+* @Column: Specifies the column name and other properties. [1]
+* @GeneratedValue: Specifies how the primary key is generated. [1]
+* @OneToOne, @OneToMany, @ManyToOne, @ManyToMany: Define relationships between
+entities. [1]
+Benefits of using Annotations: [1, 3]
+* Simplified Mapping: Annotations reduce the need for verbose XML configuration files,
+making the mapping process more concise and readable. [1, 3]
+* Code Reusability: Annotations allow for reusable code and patterns across different projects.
+[1, 3]
+45
+
+* Maintainability: Annotations make the code easier to understand and maintain. [1, 3]
+Example Code (Java):
+import javax.persistence.*;
+@Entity
+@Table(name = "users")
+public class User {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+@Column(name = "first_name")
+private String firstName;
+@Column(name = "last_name")
+private String lastName;
+// Getters and setters
+}
+46
+
+To declare a JPA repository in Spring Boot, follow these steps:
+* Create an interface: Define an interface that extends JpaRepository&lt;T, ID&gt;. T
+represents the entity type, and ID represents the type of the entity's ID.
+import org.springframework.data.jpa.repository.JpaRepository;
+public interface MyEntityRepository extends JpaRepository<MyEntity, Long> {
+}
+* Enable JPA repositories: Ensure that @EnableJpaRepositories annotation is present, usually
+on your main application class or a configuration class. Spring Boot automatically configures
+this if your repository interfaces are in the same package (or subpackages) as your main
+application class. If not, specify the package using basePackages attribute.
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+@SpringBootApplication
+@EnableJpaRepositories(basePackages = "com.example.repository") // Replace with your
+package
+public class MyApplication {
+public static void main(String[] args) {
+SpringApplication.run(MyApplication.class, args);
+}
+}
+47
+
+* Use the repository: Inject the repository interface into your service or component using
+@Autowired.
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+@Service
+public class MyService {
+@Autowired
+private MyEntityRepository myEntityRepository;
+public void doSomething() {
+// Use myEntityRepository methods here, e.g.,
+// myEntityRepository.findAll();
+// myEntityRepository.save(new MyEntity());
+}
+}
+* Custom queries (optional): You can define custom query methods in your repository
+interface by following naming conventions or using @Query annotation.
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import java.util.List;
+48
+
+public interface MyEntityRepository extends JpaRepository<MyEntity, Long> {
+List<MyEntity> findByPropertyName(String propertyName);
+@Query("SELECT e FROM MyEntity e WHERE e.property = :value")
+List<MyEntity> findByCustomQuery(String value);
+}
+Spring Data JPA automatically provides the implementation for the repository interface,
+allowing you to perform database operations without writing boilerplate code.
+49

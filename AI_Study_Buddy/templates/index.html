@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Study Buddy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing">
+  <nav class="nav-bar">
+    <div class="nav-brand">&#128218; StudyBuddy</div>
+    <div class="nav-links">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">Log in</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get started</a>
+    </div>
+  </nav>
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-eyebrow">Powered by Claude AI</span>
+      <h1 class="hero-title">Your notes,<br><span class="accent">supercharged.</span></h1>
+      <p class="hero-desc">Upload your PDF notes and instantly get AI-generated summaries, quizzes, flashcards, and a personal tutor that knows your material.</p>
+      <div class="hero-cta">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Start studying free</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-lg">Sign in</a>
+      </div>
+    </div>
+    <div class="hero-features">
+      <div class="feature-card">
+        <span class="feature-icon">&#128196;</span>
+        <h3>Smart Summaries</h3>
+        <p>Structured summaries with key concepts, main points, and study tips</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">&#129504;</span>
+        <h3>Auto Quizzes</h3>
+        <p>Multiple-choice questions generated directly from your notes</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">&#127183;</span>
+        <h3>Flashcards</h3>
+        <p>Flip-card study sets covering every key concept</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">&#128172;</span>
+        <h3>AI Tutor</h3>
+        <p>Ask anything about your notes and get instant, clear explanations</p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

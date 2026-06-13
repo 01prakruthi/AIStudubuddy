@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Tutor - StudyBuddy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="sidebar">
+    <div class="sidebar-brand">&#128218; StudyBuddy</div>
+    <a href="{{ url_for('upload.dashboard') }}" class="sidebar-link">&#127968; Dashboard</a>
+    <a href="{{ url_for('upload.upload_notes') }}" class="sidebar-link">&#11014; Upload Notes</a>
+    <a href="{{ url_for('chatbot.chat_page') }}" class="sidebar-link active">&#128172; AI Tutor</a>
+    <a href="{{ url_for('auth.profile') }}" class="sidebar-link">&#128100; Profile</a>
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link sidebar-logout">&#128682; Log out</a>
+  </nav>
+  <main class="main-content chat-layout">
+    <div class="chat-header">
+      <h1>&#128172; AI Tutor</h1>
+      {% if note %}
+        <span class="chat-context-badge">Studying: {{ note.title }}</span>
+      {% else %}
+        <select id="noteSelect" class="note-select" onchange="changeNote(this.value)">
+          <option value="">General chat (no notes)</option>
+          {% for n in notes %}
+          <option value="{{ n.id }}">{{ n.title }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+      <button onclick="clearChat()" class="btn btn-sm btn-ghost">Clear</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg assistant">
+        <div class="msg-bubble">
+          Hi! I'm your AI study tutor.
+          {% if note %}Ask me anything about <strong>{{ note.title }}</strong>!{% else %}Select a note from the dropdown or ask me anything about your studies.{% endif %}
+        </div>
+      </div>
+      {% for msg in history %}
+      <div class="chat-msg {{ msg.role }}">
+        <div class="msg-bubble">{{ msg.content }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Ask a question..." class="chat-input">
+      <button onclick="sendMessage()" class="btn btn-primary" id="sendBtn">Send</button>
+    </div>
+  </main>
+  <script>
+    const noteId = {% if note %}{{ note.id }}{% else %}null{% endif %};
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+
+    function addMessage(role, content) {
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + role;
+      div.innerHTML = '<div class="msg-bubble">' + content.replace(/\n/g, '<br>') + '</div>';
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const msg = chatInput.value.trim();
+      if (!msg) return;
+      chatInput.value = '';
+      addMessage('user', msg);
+      const sendBtn = document.getElementById('sendBtn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+      addMessage('assistant', '<em>Thinking...</em>');
+      try {
+        const res = await fetch('/chatbot/send', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({message: msg, note_id: noteId})
+        });
+        const data = await res.json();
+        chatMessages.lastElementChild.remove();
+        addMessage('assistant', data.reply || data.error || 'Error');
+      } catch(e) {
+        chatMessages.lastElementChild.remove();
+        addMessage('assistant', 'Something went wrong. Try again.');
+      }
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send';
+    }
+
+    async function clearChat() {
+      await fetch('/chatbot/clear', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({note_id: noteId})});
+      location.reload();
+    }
+
+    function changeNote(val) {
+      window.location.href = val ? '/chatbot/' + val : '/chatbot';
+    }
+  </script>
+</body>
+</html>

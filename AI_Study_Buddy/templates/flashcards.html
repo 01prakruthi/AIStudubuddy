@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcards - StudyBuddy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="sidebar">
+    <div class="sidebar-brand">&#128218; StudyBuddy</div>
+    <a href="{{ url_for('upload.dashboard') }}" class="sidebar-link">&#127968; Dashboard</a>
+    <a href="{{ url_for('upload.upload_notes') }}" class="sidebar-link">&#11014; Upload Notes</a>
+    <a href="{{ url_for('chatbot.chat_page') }}" class="sidebar-link">&#128172; AI Tutor</a>
+    <a href="{{ url_for('auth.profile') }}" class="sidebar-link">&#128100; Profile</a>
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link sidebar-logout">&#128682; Log out</a>
+  </nav>
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <a href="{{ url_for('upload.dashboard') }}" class="back-link">&#8592; Back</a>
+        <h1>&#127183; Flashcards</h1>
+        <p class="page-subtitle">{{ note.title }} &bull; {{ flashcards|length }} cards</p>
+      </div>
+      <a href="{{ url_for('flashcard.generate', note_id=note.id) }}" class="btn btn-outline">&#8635; Regenerate</a>
+    </div>
+
+    <div class="flashcard-viewer">
+      <div class="fc-progress">
+        <span id="fcCounter">1 / {{ flashcards|length }}</span>
+      </div>
+      <div class="fc-stage" id="fcStage">
+        {% for card in flashcards %}
+        <div class="fc-card {% if not loop.first %}fc-hidden{% endif %}" data-index="{{ loop.index0 }}">
+          <div class="fc-inner" id="fcInner{{ loop.index0 }}">
+            <div class="fc-front">
+              <span class="fc-label">Term</span>
+              <p>{{ card.front }}</p>
+            </div>
+            <div class="fc-back">
+              <span class="fc-label">Definition</span>
+              <p>{{ card.back }}</p>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="fc-hint">Click card to flip &bull; Use arrows to navigate</p>
+      <div class="fc-nav">
+        <button class="btn btn-outline" onclick="prevCard()">&#8592; Prev</button>
+        <button class="btn btn-primary" onclick="flipCard()">Flip</button>
+        <button class="btn btn-outline" onclick="nextCard()">Next &#8594;</button>
+      </div>
+    </div>
+
+    <div class="flashcard-grid">
+      <h2>All Cards</h2>
+      <div class="fc-grid">
+        {% for card in flashcards %}
+        <div class="fc-grid-card">
+          <div class="fc-grid-front"><strong>{{ card.front }}</strong></div>
+          <div class="fc-grid-back">{{ card.back }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </main>
+  <script>
+    let current = 0;
+    const total = {{ flashcards|length }};
+    function showCard(idx) {
+      document.querySelectorAll('.fc-card').forEach((c,i) => {
+        c.classList.toggle('fc-hidden', i !== idx);
+        document.getElementById('fcInner'+i).classList.remove('flipped');
+      });
+      document.getElementById('fcCounter').textContent = (idx+1) + ' / ' + total;
+    }
+    function flipCard() {
+      document.getElementById('fcInner'+current).classList.toggle('flipped');
+    }
+    function nextCard() { current = (current+1) % total; showCard(current); }
+    function prevCard() { current = (current-1+total) % total; showCard(current); }
+    document.getElementById('fcStage').addEventListener('click', flipCard);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') nextCard();
+      if (e.key === 'ArrowLeft') prevCard();
+      if (e.key === ' ') { e.preventDefault(); flipCard(); }
+    });
+  </script>
+</body>
+</html>
